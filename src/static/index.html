@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<!--
+# ## ############################################################
+#
+# index.html
+#
+# Author:  Pérez Morales Daniela
+# License: MIT
+# Date:    2026.11.21
+#
+#
+# ## ############################################################
+-->
+
+<html lang="es">
+<head>
+<title>Invernadero</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style type="text/css">
+	*{
+		box-sizing:            border-box;
+		border-radius:         0;
+	}
+
+	input, button{
+		-webkit-appearance:    none;
+		appearance:            none;
+	}
+
+	input[type="range"]{
+		-webkit-appearance:    auto;
+		appearance:            auto;
+	}
+
+	.paneles{
+		display:               grid;
+		grid-template-columns: 1fr 1fr;
+		gap:                   16px;
+	}
+
+	.paneles .tarjeta{
+		margin:                0;
+	}
+
+	.tarjeta.inactivo{
+		opacity:               0.5;
+	}
+
+	.tarjeta.inactivo input, .tarjeta.inactivo button{
+		cursor:                not-allowed;
+	}
+
+	@media (max-width: 700px){
+		.paneles{
+			grid-template-columns: 1fr;
+		}
+	}
+
+	body{
+		max-width:             900px;
+		margin:                0 auto;
+		padding:               0 16px 32px;
+		background-color:      #FFFFFF;
+		color:                 #212121;
+		font-family:           Arial, Helvetica, sans-serif;
+	}
+
+	header{
+		display:               flex;
+		justify-content:       space-between;
+		align-items:           center;
+		border-bottom:         3px solid #5D8629;
+	}
+
+	h1{
+		color:                 #5D8629;
+		margin:                12px 0;
+	}
+
+	h2{
+		margin:                0 0 12px;
+		font-size:             1.2em;
+	}
+
+	h3{
+		margin:                16px 0 6px;
+		font-size:             1em;
+	}
+
+	.conexion{
+		font-size:             0.85em;
+		color:                 #9E9E9E;
+	}
+
+	.conexion.error{
+		color:                 #C62828;
+		font-weight:           bold;
+	}
+
+	.tarjeta{
+		margin:                16px 0;
+		padding:               12px;
+		border:                1px solid #EEEEEE;
+	}
+
+	.oculto{
+		display:               none;
+	}
+
+	.rejilla{
+		display:               grid;
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		gap:                   8px;
+	}
+
+	.dato{
+		display:               flex;
+		flex-direction:        column;
+		padding:               8px;
+		background-color:      #EEEEEE;
+	}
+
+	.dato span{
+		font-size:             0.8em;
+		color:                 #555555;
+	}
+
+	.dato b{
+		font-size:             1.3em;
+		margin-top:            4px;
+	}
+
+	.avisos{
+		display:               grid;
+		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+		gap:                   6px;
+		margin-top:            10px;
+	}
+
+	.aviso{
+		padding:               8px;
+		background-color:      #EEEEEE;
+		color:                 #9E9E9E;
+		font-size:             0.9em;
+	}
+
+	.aviso.activo{
+		color:                 #FFFFFF;
+		font-weight:           bold;
+	}
+
+	.aviso.activo.rojo{
+		background-color:      #C62828;
+	}
+
+	.aviso.activo.naranja{
+		background-color:      #EF6C00;
+	}
+
+	.nota{
+		font-size:             0.85em;
+		color:                 #555555;
+		margin:                8px 0 0;
+	}
+
+	.modos{
+		display:               flex;
+		gap:                   8px;
+	}
+
+	button{
+		padding:               8px 14px;
+		border:                none;
+		background-color:      #5D8629;
+		color:                 #FFFFFF;
+		font-size:             1em;
+		cursor:                pointer;
+	}
+
+	.modo{
+		flex:                  1 1 50%;
+		padding:               22px 0;
+		font-size:             1.3em;
+		font-weight:           bold;
+		background-color:      #9E9E9E;
+	}
+
+	.modo.activo{
+		background-color:      #5D8629;
+	}
+
+	.mensaje{
+		min-height:            1.2em;
+		margin:                8px 0 0;
+		font-weight:           bold;
+	}
+
+	.mensaje.error{
+		color:                 #C62828;
+	}
+
+	.mensaje.ok{
+		color:                 #5D8629;
+	}
+
+	.borrar{
+		padding:               4px 10px;
+		background-color:      #C62828;
+	}
+
+	.fila{
+		display:               flex;
+		flex-wrap:             wrap;
+		align-items:           center;
+		gap:                   8px;
+		margin:                10px 0;
+	}
+
+	input[type="number"], input[type="time"]{
+		width:                 110px;
+		padding:               6px;
+		font-size:             1em;
+		border:                1px solid #9E9E9E;
+	}
+
+	.lista{
+		list-style:            none;
+		padding:               0;
+		margin:                0;
+	}
+
+	.lista li{
+		display:               flex;
+		justify-content:       space-between;
+		align-items:           center;
+		padding:               6px 0;
+		border-bottom:         1px solid #EEEEEE;
+	}
+
+	.lista li.vacio{
+		color:                 #9E9E9E;
+	}
+
+	.deslizador{
+		margin:                12px 0;
+	}
+
+	.deslizador label{
+		display:               block;
+		margin-bottom:         4px;
+	}
+
+	.deslizador input{
+		width:                 100%;
+		accent-color:          #5D8629;
+	}
+
+	.ancho{
+		width:                 100%;
+		padding:               16px 0;
+		margin:                8px 0;
+		font-size:             1.1em;
+		background-color:      #9E9E9E;
+	}
+
+	.ancho.activo{
+		background-color:      #5D8629;
+	}
+
+	.ventanas{
+		display:               flex;
+		flex-wrap:             wrap;
+		gap:                   6px;
+	}
+
+	.ventanas button{
+		background-color:      #9E9E9E;
+	}
+
+	.ventanas button.activo{
+		background-color:      #5D8629;
+	}
+
+	.grafica{
+		position:              relative;
+		height:                220px;
+	}
+</style>
+</head>
+<body>
+	<header>
+		<h1>Invernadero</h1>
+		<span id="conexion" class="conexion">Conectando...</span>
+	</header>
+
+	<section class="tarjeta">
+		<h2>Estado actual</h2>
+		<div class="rejilla">
+			<div class="dato"><span>Sensor 1</span><b id="d_t1">--</b></div>
+			<div class="dato"><span>Sensor 2</span><b id="d_t2">--</b></div>
+			<div class="dato"><span>Promedio</span><b id="d_promedio">--</b></div>
+			<div class="dato"><span>Temperatura deseada</span><b id="d_consigna">--</b></div>
+			<div class="dato"><span>Nivel de agua</span><b id="d_nivel">--</b></div>
+			<div class="dato"><span>Foco</span><b id="d_foco">--</b></div>
+			<div class="dato"><span>Bomba</span><b id="d_bomba">--</b></div>
+			<div class="dato"><span>Ventilador de mezcla</span><b id="d_mezcla">--</b></div>
+			<div class="dato"><span>Extractor</span><b id="d_extractor">--</b></div>
+		</div>
+		<p id="d_riego" class="nota"></p>
+		<div class="avisos">
+			<div class="aviso naranja" id="av_sensor_invalido">Lectura invalida de los sensores</div>
+			<div class="aviso rojo" id="av_sin_sensores">Sin lectura de temperatura: foco apagado</div>
+			<div class="aviso rojo" id="av_limite_seguridad">Límite de seguridad 45 °C: foco apagado hasta bajar de 37 °C</div>
+			<div class="aviso rojo" id="av_i2c_error">Sin comunicación I2C con la Pico</div>
+			<div class="aviso rojo" id="av_nivel_alto">Nivel de agua alto: se recomienda apagar la bomba</div>
+		</div>
+		<p id="d_hardware" class="nota"></p>
+	</section>
+
+	<div class="modos">
+		<button id="btn_automatico" class="modo" onclick="cambiarModo('automatico')">Automático</button>
+		<button id="btn_manual" class="modo" onclick="cambiarModo('manual')">Manual</button>
+	</div>
+	<p id="mensaje" class="mensaje"></p>
+
+	<div class="paneles">
+	<section id="panel_automatico" class="tarjeta">
+		<h2>Control automático</h2>
+		<form class="fila form-consigna" onsubmit="return guardarConsigna(this)">
+			<label>Temperatura deseada (°C)</label>
+			<input type="number" name="consigna" min="10" max="40" step="0.5" required>
+			<button type="submit">Guardar</button>
+		</form>
+
+		<p class="nota">Hora de la Raspberry: <strong id="hora_servidor">--:--:--</strong> (los horarios se comparan con esta hora)</p>
+		<h3>Horarios de regulación de temperatura</h3>
+		<ul id="lista_temperatura" class="lista"></ul>
+		<form class="fila" onsubmit="return agregarTemperatura(this)">
+			<input type="time" name="hora" required>
+			<input type="number" name="objetivo" min="10" max="40" step="0.5" placeholder="°C" required>
+			<button type="submit">Agregar</button>
+		</form>
+
+		<h3>Horarios de riego</h3>
+		<ul id="lista_riego" class="lista"></ul>
+		<form class="fila" onsubmit="return agregarRiego(this)">
+			<input type="time" name="hora" required>
+			<input type="number" name="duracion_s" min="1" max="3600" step="1" placeholder="segundos" required>
+			<button type="submit">Agregar</button>
+		</form>
+	</section>
+
+	<section id="panel_manual" class="tarjeta">
+		<h2>Control manual</h2>
+		<div class="deslizador">
+			<label for="r_foco">Foco: <b id="v_foco">0</b> %</label>
+			<input type="range" id="r_foco" min="0" max="100" step="1" value="0"
+				oninput="moverDeslizador(this, 'foco')" onchange="soltarDeslizador(this, 'foco')">
+		</div>
+		<div class="deslizador">
+			<label for="r_mezcla">Ventilador de mezcla: <b id="v_mezcla">0</b> %</label>
+			<input type="range" id="r_mezcla" min="0" max="100" step="1" value="0"
+				oninput="moverDeslizador(this, 'mezcla')" onchange="soltarDeslizador(this, 'mezcla')">
+		</div>
+		<div class="deslizador">
+			<label for="r_extractor">Extractor: <b id="v_extractor">0</b> %</label>
+			<input type="range" id="r_extractor" min="0" max="100" step="1" value="0"
+				oninput="moverDeslizador(this, 'extractor')" onchange="soltarDeslizador(this, 'extractor')">
+		</div>
+		<button id="btn_bomba" class="ancho" onclick="cambiarBomba()">Bomba apagada</button>
+	</section>
+	</div>
+
+	<section class="tarjeta">
+		<h2>Histórico</h2>
+		<div class="ventanas">
+			<button data-ventana="60" onclick="seleccionarVentana(60)">1 min</button>
+			<button data-ventana="600" onclick="seleccionarVentana(600)">10 min</button>
+			<button data-ventana="3600" onclick="seleccionarVentana(3600)">1 h</button>
+			<button data-ventana="21600" onclick="seleccionarVentana(21600)">6 h</button>
+			<button data-ventana="86400" onclick="seleccionarVentana(86400)">24 h</button>
+		</div>
+		<h3>Temperatura (°C)</h3>
+		<div class="grafica"><canvas id="g_temperatura"></canvas></div>
+		<h3>Potencia del foco (%)</h3>
+		<div class="grafica"><canvas id="g_foco"></canvas></div>
+		<h3>Nivel de agua (%)</h3>
+		<div class="grafica"><canvas id="g_nivel"></canvas></div>
+	</section>
+
+	<script src="/static/chart.min.js"></script>
+
+<script language="javascript">
+var ALERTAS = ["sensor_invalido", "sin_sensores", "limite_seguridad", "i2c_error", "nivel_alto"];
+
+var estado = null;
+var ventana = 600;
+var ultimoCambio = {};
+var graficas = {};
+
+
+
+function $(id){
+	return document.getElementById(id);
+}
+
+function texto(valor, decimales, unidad){
+	if(valor === null || valor === undefined)
+		return "--";
+	return valor.toFixed(decimales) + unidad;
+}
+
+function mostrarMensaje(msg, esError){
+	var p = $("mensaje");
+	p.textContent = msg;
+	if(esError)
+		p.className = "mensaje error";
+	else
+		p.className = "mensaje ok";
+}
+
+function submit(ruta, datos, respuesta){
+	var xhr = new XMLHttpRequest();
+	if(datos === null)
+		xhr.open("GET", ruta, true);
+	else
+		xhr.open("POST", ruta, true);
+
+	xhr.onload = function(){
+		var j = {};
+		try{
+			j = JSON.parse(xhr.responseText);
+		}
+		catch(e){}
+		if(xhr.status >= 200 && xhr.status < 300)
+			respuesta(null, j);
+		else
+			respuesta(j.error || ("Error " + xhr.status), j);
+	};
+	xhr.onerror = function(){
+		respuesta("Sin conexión con la Raspberry", {});
+	};
+
+	if(datos === null){
+		xhr.send();
+	}
+	else{
+		xhr.setRequestHeader('Content-Type', 'application/json');
+		xhr.send(JSON.stringify(datos));
+	}
+}
+
+function enviar(ruta, datos, exito, alTerminar){
+	submit(ruta, datos, function(error, j){
+		if(error){
+			mostrarMensaje(error, true);
+			return;
+		}
+		mostrarMensaje(exito || "", false);
+		if(j.estado)
+			pintar(j.estado);
+		if(alTerminar)
+			alTerminar();
+	});
+}
+
+function editando(el){
+	if(document.activeElement === el)
+		return true;
+	var ultimo = ultimoCambio[el.id] || 0;
+	return Date.now() - ultimo < 3000;
+}
+
+
+
+function pintarLista(id, lista, tipo){
+	var ul = $(id);
+	if(lista.length == 0){
+		ul.innerHTML = '<li class="vacio">Sin horarios</li>';
+		return;
+	}
+	var html = "";
+	for(var i = 0; i < lista.length; i++){
+		var h = lista[i];
+		var descripcion;
+		if(tipo == "temperatura")
+			descripcion = h.hora + " → " + h.objetivo.toFixed(1) + " °C";
+		else
+			descripcion = h.hora + " → " + h.duracion_s + " s de riego";
+		html += '<li><span>' + descripcion + '</span>'
+			+ '<button class="borrar" onclick="borrarHorario(\'' + tipo + '\', ' + i + ')">Borrar</button></li>';
+	}
+	ul.innerHTML = html;
+}
+
+function pintar(e){
+	var anterior = estado;
+	estado = e;
+	var manual = (e.modo == "manual");
+
+	$("d_t1").textContent = texto(e.t1, 1, " °C");
+	$("d_t2").textContent = texto(e.t2, 1, " °C");
+	$("d_promedio").textContent = texto(e.promedio, 1, " °C");
+	$("d_consigna").textContent = texto(e.consigna, 1, " °C");
+	$("d_nivel").textContent = texto(e.nivel_agua, 0, " %");
+	$("d_foco").textContent = texto(e.foco, 0, " %");
+	$("d_bomba").textContent = e.bomba ? "Encendida" : "Apagada";
+	$("d_mezcla").textContent = e.mezcla + " %";
+	$("d_extractor").textContent = e.extractor + " %";
+
+	if(e.riego_restante_s > 0)
+		$("d_riego").textContent = "Riego programado en curso: " + e.riego_restante_s + " s restantes";
+	else
+		$("d_riego").textContent = "";
+
+	if(e.avisos_hardware.length > 0)
+		$("d_hardware").textContent = "Hardware: " + e.avisos_hardware.join(" | ");
+	else
+		$("d_hardware").textContent = "";
+
+	for(var i = 0; i < ALERTAS.length; i++){
+		var a = ALERTAS[i];
+		$("av_" + a).classList.toggle("activo", !!e.alertas[a]);
+	}
+
+	$("btn_automatico").classList.toggle("activo", !manual);
+	$("btn_manual").classList.toggle("activo", manual);
+
+	var controles = ["foco", "mezcla", "extractor"];
+	for(var i = 0; i < controles.length; i++){
+		var c = controles[i];
+		var r = $("r_" + c);
+		if(!editando(r)){
+			r.value = e["manual_" + c];
+			$("v_" + c).textContent = e["manual_" + c];
+		}
+	}
+
+	var bomba = $("btn_bomba");
+	if(e.manual_bomba)
+		bomba.textContent = "Bomba encendida (tocar para apagar)";
+	else
+		bomba.textContent = "Bomba apagada (tocar para encender)";
+	bomba.classList.toggle("activo", e.manual_bomba);
+
+	var consignas = document.querySelectorAll(".form-consigna input");
+	for(var i = 0; i < consignas.length; i++){
+		if(document.activeElement !== consignas[i])
+			consignas[i].value = e.consigna;
+	}
+
+	if(!anterior || JSON.stringify(anterior.horarios_temperatura) != JSON.stringify(e.horarios_temperatura))
+		pintarLista("lista_temperatura", e.horarios_temperatura, "temperatura");
+	if(!anterior || JSON.stringify(anterior.horarios_riego) != JSON.stringify(e.horarios_riego))
+		pintarLista("lista_riego", e.horarios_riego, "riego");
+
+	$("hora_servidor").textContent = e.hora_servidor || "--:--:--";
+
+	deshabilitarPanel("panel_automatico", manual);
+	deshabilitarPanel("panel_manual", !manual);
+}
+
+function deshabilitarPanel(id, deshabilitar){
+	var panel = $(id);
+	panel.classList.toggle("inactivo", deshabilitar);
+	var controles = panel.querySelectorAll("input, button");
+	for(var i = 0; i < controles.length; i++)
+		controles[i].disabled = deshabilitar;
+}
+
+function actualizarEstado(){
+	submit("/api/estado", null, function(error, e){
+		if(error){
+			$("conexion").textContent = "Sin conexión con la Raspberry";
+			$("conexion").className = "conexion error";
+			return;
+		}
+		pintar(e);
+		$("conexion").textContent = "Actualizado " + new Date().toLocaleTimeString("es-MX");
+		$("conexion").className = "conexion";
+	});
+}
+
+
+
+function horaTexto(ts){
+	var d = new Date(ts * 1000);
+	if(ventana <= 600)
+		return d.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+	return d.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+}
+
+function crearGrafica(id, series, yMin, yMax){
+	var datasets = [];
+	for(var i = 0; i < series.length; i++){
+		datasets.push({
+			label:           series[i].nombre,
+			data:            [],
+			borderColor:     series[i].color,
+			backgroundColor: series[i].color,
+			borderWidth:     2,
+			pointRadius:     0,
+			tension:         0.2
+		});
+	}
+	return new Chart($(id), {
+		type: "line",
+		data: { datasets: datasets },
+		options: {
+			animation:           false,
+			responsive:          true,
+			maintainAspectRatio: false,
+			parsing:             false,
+			interaction: { mode: "index", intersect: false },
+			plugins: {
+				legend: { display: series.length > 1 },
+				tooltip: {
+					callbacks: {
+						title: function(items){
+							if(items.length == 0)
+								return "";
+							return horaTexto(items[0].parsed.x);
+						}
+					}
+				}
+			},
+			scales: {
+				x: { type: "linear", ticks: { maxTicksLimit: 6, callback: function(v){ return horaTexto(v); } } },
+				y: { suggestedMin: yMin, suggestedMax: yMax }
+			}
+		}
+	});
+}
+
+function puntos(h, campo){
+	var lista = [];
+	for(var i = 0; i < h.ts.length; i++)
+		lista.push({ x: h.ts[i], y: h[campo][i] });
+	return lista;
+}
+
+function actualizarGrafica(g, series){
+	var ahora = Date.now() / 1000;
+	for(var i = 0; i < series.length; i++)
+		g.data.datasets[i].data = series[i];
+	g.options.scales.x.min = ahora - ventana;
+	g.options.scales.x.max = ahora;
+	g.update();
+}
+
+function actualizarHistorial(){
+	submit("/api/historial?ventana=" + ventana, null, function(error, h){
+		if(error){
+			$("conexion").textContent = "Error al leer el histórico";
+			$("conexion").className = "conexion error";
+			return;
+		}
+		actualizarGrafica(graficas.temperatura, [puntos(h, "t1"), puntos(h, "t2")]);
+		actualizarGrafica(graficas.foco, [puntos(h, "foco")]);
+		actualizarGrafica(graficas.nivel, [puntos(h, "nivel")]);
+	});
+}
+
+function seleccionarVentana(v){
+	ventana = v;
+	var botones = document.querySelectorAll(".ventanas button");
+	for(var i = 0; i < botones.length; i++)
+		botones[i].classList.toggle("activo", botones[i].dataset.ventana == v);
+	actualizarHistorial();
+}
+
+
+
+function cambiarModo(modo){
+	if(modo == "manual")
+		enviar("/api/modo", { 'modo': modo }, "Modo manual: todo apagado");
+	else
+		enviar("/api/modo", { 'modo': modo }, "Modo automático");
+}
+
+function moverDeslizador(sender, control){
+	ultimoCambio[sender.id] = Date.now();
+	$("v_" + control).textContent = sender.value;
+}
+
+function soltarDeslizador(sender, control){
+	ultimoCambio[sender.id] = Date.now();
+	var datos = {};
+	datos[control] = Number(sender.value);
+	enviar("/api/manual", datos);
+}
+
+function cambiarBomba(){
+	if(estado)
+		enviar("/api/manual", { 'bomba': !estado.manual_bomba });
+}
+
+function guardarConsigna(f){
+	f.consigna.blur();
+	enviar("/api/consigna", { 'consigna': Number(f.consigna.value) }, "Temperatura deseada guardada");
+	return false;
+}
+
+function agregarTemperatura(f){
+	enviar("/api/horarios", {
+		'accion':   "agregar",
+		'tipo':     "temperatura",
+		'hora':     f.hora.value,
+		'objetivo': Number(f.objetivo.value)
+	}, "Horario agregado", function(){ f.reset(); });
+	return false;
+}
+
+function agregarRiego(f){
+	enviar("/api/horarios", {
+		'accion':     "agregar",
+		'tipo':       "riego",
+		'hora':       f.hora.value,
+		'duracion_s': Number(f.duracion_s.value)
+	}, "Horario agregado", function(){ f.reset(); });
+	return false;
+}
+
+function borrarHorario(tipo, indice){
+	enviar("/api/horarios", { 'accion': "borrar", 'tipo': tipo, 'indice': indice }, "Horario borrado");
+}
+
+
+
+graficas.temperatura = crearGrafica("g_temperatura",
+	[{ nombre: "Sensor 1", color: "#3083CF" }, { nombre: "Sensor 2", color: "#7B30CF" }], 15, 35);
+graficas.foco = crearGrafica("g_foco", [{ nombre: "Foco", color: "#D8279C" }], 0, 100);
+graficas.nivel = crearGrafica("g_nivel", [{ nombre: "Nivel de agua", color: "#F8E45C" }], 0, 100);
+
+actualizarEstado();
+seleccionarVentana(ventana);
+setInterval(actualizarEstado, 2000);
+setInterval(actualizarHistorial, 10000);
+</script>
+</body>
+</html>
